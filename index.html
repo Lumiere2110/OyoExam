@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>応用情報</title>
+  <meta name="description" content="応用情報技術者試験の教科書。図や動くモデルで学び、ペンやテキストで自由に書き込めます。">
+  <meta name="theme-color" content="#f7f6f2">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z' fill='%23e8a317'/%3E%3Cpath d='M12 6v14' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-mode="h" data-tool="hand">
+  <header class="topbar">
+    <button class="icon-btn" id="tocBtn" type="button" title="目次" aria-label="目次"></button>
+    <a class="brand" href="#" id="brand" title="表紙へ">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">応用情報</span>
+    </a>
+
+    <div class="pager">
+      <button class="icon-btn" id="prevBtn" type="button" title="前のページ（←）" aria-label="前のページ"></button>
+      <form id="jumpForm" class="jump" autocomplete="off">
+        <input id="pageInput" inputmode="numeric" aria-label="ページ番号を入力して移動" title="ページ番号を入力して Enter">
+        <span class="jump-total" id="pageTotal"></span>
+      </form>
+      <button class="icon-btn" id="nextBtn" type="button" title="次のページ（→）" aria-label="次のページ"></button>
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="bmToggle" type="button" title="このページに栞をはさむ（B）" aria-label="栞をはさむ"></button>
+      <button class="icon-btn" id="bmListBtn" type="button" title="栞の一覧" aria-label="栞の一覧"></button>
+      <button class="icon-btn" id="modeBtn" type="button"></button>
+      <button class="icon-btn" id="themeBtn" type="button"></button>
+      <button class="icon-btn" id="moreBtn" type="button" title="その他" aria-label="その他"></button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="tools" id="tools" aria-label="書き込みの道具"></aside>
+    <main class="viewport" id="viewport" tabindex="-1">
+      <div class="book" id="book"></div>
+    </main>
+    <nav class="bm-tabs" id="bmTabs" aria-label="栞"></nav>
+  </div>
+
+  <div class="popover" id="popover" hidden></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+
+  <script src="js/store.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="content/syllabus.js"></script>
+  <script src="content/kiso-1-binary.js"></script>
+  <script src="js/widgets.js"></script>
+  <script src="js/annot.js"></script>
+  <script src="js/book.js"></script>
+</body>
+</html>
