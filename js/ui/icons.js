@@ -2,6 +2,7 @@
 (function () {
   const P = {
     toc: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+    sidebar: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
     prev: '<path d="M15 5l-7 7 7 7"/>',
     next: '<path d="M9 5l7 7-7 7"/>',
     bookmark: '<path d="M6 3h12v18l-6-4-6 4z"/>',
@@ -27,6 +28,11 @@
     play: '<path d="M7 5l12 7-12 7z" fill="currentColor"/>',
     step: '<path d="M6 5l9 7-9 7z" fill="currentColor"/><path d="M18 5v14"/>',
     reset: '<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/>',
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>',
+    glossary: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/>',
+    keyPoints: '<polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/>',
+    check: '<path d="M5 13l4 4L19 7"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>',
   };
   window.icon = function (name, size) {
     const s = size || 20;
