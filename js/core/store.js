@@ -1,4 +1,4 @@
-/* 書き込み・栞の保存（このブラウザの IndexedDB の中だけ） */
+/* 書き込み・栞・学習設定の保存（IndexedDB + localStorage） */
 (function () {
   const DB_NAME = 'oyoexam';
   const STORE = 'kv';
@@ -44,12 +44,15 @@
     clear: () => tx('readwrite', st => st.clear()),
   };
 
-  /* 表示設定は localStorage（小さいので） */
+  /* 軽量設定・学習進捗は localStorage へ永続化 */
   const PREF_KEY = 'oyoexam:prefs';
   let prefs = {};
   try { prefs = JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch (e) { prefs = {}; }
   window.Prefs = {
     get: (k, d) => (k in prefs ? prefs[k] : d),
-    set(k, v) { prefs[k] = v; try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} },
+    set(k, v) {
+      prefs[k] = v;
+      try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    },
   };
 })();

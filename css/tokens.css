@@ -1,0 +1,146 @@
+/* ===== デザイントークン（白基調＋落ち着いた青系メインカラー） ===== */
+:root {
+  /* ベース・サーフェス */
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef3f9;
+  --paper: #ffffff;
+  --ink: #1a2433;
+  --text: #1a2433;
+  --muted: #55657a;
+  --border: #d8e1ec;
+  --border-strong: #b9c8dc;
+  --hover: rgba(30, 64, 175, 0.06);
+
+  /* メインカラー（落ち着いた青系） */
+  --primary: #1e40af;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #eaf1fc;
+  --primary-border: #bfdbfe;
+  --accent: #1e40af;
+  --active: #dbeafe;
+  --active-text: #1e3a8a;
+  --focus: #2563eb;
+
+  /* 意味色（必要最小限） */
+  --blue: #1d4ed8;
+  --blue-bg: #eff6ff;
+  --green: #157347;
+  --green-bg: #ecfdf3;
+  --red: #b91c1c;
+  --red-bg: #fef2f2;
+  --amber: #9a5b00;
+  --yellow-bg: #fffbeb;
+  --purple: #6d28d9;
+  --purple-bg: #f5f3ff;
+
+  /* ビット・シミュレーション用 */
+  --b0: #e8eef6;
+  --b1: #1e40af;
+  --sim-sign: #b91c1c;
+  --sim-exp: #1d4ed8;
+  --sim-mant: #157347;
+
+  /* 影・角丸・サイズ */
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 2px 8px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 6px 24px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.05);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --topbar-h: 56px;
+  --tools-w: 56px;
+  --sidebar-w: 280px;
+
+  /* タイポグラフィ */
+  --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "Cascadia Mono", "SFMono-Regular", Consolas, Menlo, monospace;
+  --scale: 1;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f172a;
+    --surface: #172136;
+    --surface-2: #1e2b45;
+    --paper: #141e30;
+    --ink: #e7eef8;
+    --text: #e7eef8;
+    --muted: #98abc4;
+    --border: #2a3a54;
+    --border-strong: #3a4f70;
+    --hover: rgba(96, 165, 250, 0.12);
+
+    --primary: #60a5fa;
+    --primary-hover: #93c5fd;
+    --primary-soft: #1b2d4d;
+    --primary-border: #2c4a7c;
+    --accent: #60a5fa;
+    --active: #1e3a68;
+    --active-text: #dbeafe;
+    --focus: #60a5fa;
+
+    --blue: #60a5fa;
+    --blue-bg: #172742;
+    --green: #4ade80;
+    --green-bg: #122c22;
+    --red: #f87171;
+    --red-bg: #351b22;
+    --amber: #fbbf24;
+    --yellow-bg: #2f2614;
+    --purple: #c084fc;
+    --purple-bg: #261c3d;
+
+    --b0: #23324d;
+    --b1: #3b82f6;
+    --sim-sign: #f87171;
+    --sim-exp: #60a5fa;
+    --sim-mant: #4ade80;
+
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f172a;
+  --surface: #172136;
+  --surface-2: #1e2b45;
+  --paper: #141e30;
+  --ink: #e7eef8;
+  --text: #e7eef8;
+  --muted: #98abc4;
+  --border: #2a3a54;
+  --border-strong: #3a4f70;
+  --hover: rgba(96, 165, 250, 0.12);
+
+  --primary: #60a5fa;
+  --primary-hover: #93c5fd;
+  --primary-soft: #1b2d4d;
+  --primary-border: #2c4a7c;
+  --accent: #60a5fa;
+  --active: #1e3a68;
+  --active-text: #dbeafe;
+  --focus: #60a5fa;
+
+  --blue: #60a5fa;
+  --blue-bg: #172742;
+  --green: #4ade80;
+  --green-bg: #122c22;
+  --red: #f87171;
+  --red-bg: #351b22;
+  --amber: #fbbf24;
+  --yellow-bg: #2f2614;
+  --purple: #c084fc;
+  --purple-bg: #261c3d;
+
+  --b0: #23324d;
+  --b1: #3b82f6;
+  --sim-sign: #f87171;
+  --sim-exp: #60a5fa;
+  --sim-mant: #4ade80;
+
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}

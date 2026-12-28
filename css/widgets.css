@@ -1,0 +1,297 @@
+/* ===== インタラクティブシミュレーション（動くモデル） ===== */
+.widget {
+  border: 1.5px solid var(--primary-border);
+  border-top: 3px solid var(--primary);
+  border-radius: 12px;
+  padding: 20px 18px 16px;
+  margin: 22px 0;
+  background: var(--surface);
+  position: relative;
+  box-shadow: var(--shadow);
+}
+.widget-t {
+  position: absolute;
+  top: -13px;
+  left: 14px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 11px;
+  border-radius: 999px;
+  letter-spacing: .04em;
+  max-width: calc(100% - 28px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body:not([data-tool="hand"]) .widget::after {
+  content: "操作するときは左の「操作」へ";
+  position: absolute;
+  right: 10px;
+  top: -12px;
+  font-size: 11px;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.w-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.w-row label { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+.w-in {
+  font-family: var(--mono);
+  font-size: 14.5px;
+  padding: 5px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  width: 136px;
+  max-width: 100%;
+}
+.w-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 5px 11px;
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background .15s, border-color .15s;
+}
+.w-btn:hover { background: var(--surface-2); }
+.w-btn.pri { background: var(--primary); color: #fff; border-color: var(--primary); }
+.w-btn.pri:hover { background: var(--primary-hover); }
+.w-btn.on { background: var(--active); color: var(--active-text); border-color: var(--primary); }
+.w-btn:disabled { opacity: .4; cursor: default; }
+
+.w-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+}
+.w-scroll {
+  overflow-y: auto;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  margin: 8px 0;
+  padding: 6px;
+}
+.w-note {
+  font-size: 13.5px;
+  color: var(--muted);
+  min-height: 3.4em;
+  max-height: 5.5em;
+  overflow-y: auto;
+  line-height: 1.7;
+  margin-top: 6px;
+}
+.w-note.tall { min-height: 5.2em; max-height: 7.5em; }
+.w-caption { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; }
+
+/* 1-1: ビット切替 */
+.bits { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 10px 0; }
+.bit {
+  width: 50px;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.bit .w { font-size: 11.5px; color: var(--muted); font-family: var(--mono); }
+.bit .v {
+  width: 48px;
+  height: 48px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 700;
+  background: var(--b0);
+  color: var(--muted);
+  transition: background .18s, color .18s, transform .18s;
+}
+.bit.on .v { background: var(--b1); color: #fff; transform: translateY(-2px); }
+.bit .p { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+.bits-sum { text-align: center; font-family: var(--mono); font-size: 15px; min-height: 3.2em; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px; }
+.bits-sum b { font-size: 20px; color: var(--primary); }
+
+/* 1-1: すだれ算・小数掛け算 */
+.ladder { font-family: var(--mono); font-size: 16.5px; margin: 6px auto; border-collapse: collapse; width: auto !important; min-width: 0 !important; }
+.ladder td { border: 0 !important; padding: 2px 10px !important; }
+.ladder .dv { color: var(--muted); text-align: right; }
+.ladder .nm { border-left: 2px solid var(--ink) !important; border-bottom: 2px solid var(--ink) !important; min-width: 72px; text-align: right; }
+.ladder .rm { color: var(--red); font-weight: 700; }
+.ladder tr { animation: pop .28s ease-out; }
+.ladder .last .nm { border-bottom: 0 !important; border-left: 0 !important; }
+@keyframes pop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.ladder-wrap { display: flex; justify-content: center; align-items: stretch; gap: 10px; }
+.up-arrow { width: 42px; display: flex; flex-direction: column; align-items: center; color: var(--red); font-size: 11.5px; font-weight: 700; opacity: 0; transition: opacity .3s; }
+.up-arrow.show { opacity: 1; }
+.up-arrow .shaft { flex: 1; width: 3px; background: var(--red); position: relative; margin-top: 10px; }
+.up-arrow .shaft::before { content: ""; position: absolute; top: -10px; left: -6px; border: 7px solid transparent; border-bottom: 10px solid var(--red); border-top: 0; }
+
+.mul-t { font-family: var(--mono); font-size: 15px; margin: 4px auto; width: auto !important; min-width: 0 !important; }
+.mul-t td { border: 0 !important; padding: 3px 8px !important; animation: pop .28s ease-out; }
+.mul-t .ip { color: var(--red); font-weight: 700; font-size: 17px; }
+.mul-t tr.loop td { background: var(--yellow-bg); }
+.rep { background: var(--yellow-bg); border-top: 2px solid var(--red); margin: 0 2px; padding: 0 1px; }
+
+/* 1-1: 3/4ビット区切り */
+.grp { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 10px 0; font-family: var(--mono); min-height: 82px; align-content: flex-start; }
+.grp .g { display: flex; flex-direction: column; align-items: center; gap: 4px; animation: pop .28s ease-out both; }
+.grp .g .gb { padding: 4px 8px; border-radius: 8px; font-size: 18px; letter-spacing: 2px; border: 2px solid; background: var(--surface); }
+.grp .g .gv { font-size: 20px; font-weight: 800; }
+.grp .g .pad { color: var(--muted); opacity: .5; }
+.grp .dot { font-size: 26px; align-self: flex-start; padding-top: 2px; }
+
+/* 1-2 & 1-3: レジスタ・補数・シフト */
+.reg { display: flex; justify-content: center; align-items: center; gap: 4px; margin: 10px 0; font-family: var(--mono); position: relative; flex-wrap: nowrap; overflow-x: auto; padding: 4px 0; }
+.reg .cell { width: 42px; height: 46px; flex: none; border-radius: 8px; display: grid; place-items: center; font-size: 20px; font-weight: 700; background: var(--b0); color: var(--muted); transition: transform .35s ease, opacity .35s, background .2s; }
+.reg .cell.one { background: var(--b1); color: #fff; }
+.reg .cell.sign { box-shadow: 0 0 0 2.5px var(--red) inset; }
+.reg .cell.new { animation: newbit .4s ease-out; }
+@keyframes newbit { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.reg .drop { position: absolute; font-size: 19px; font-weight: 800; color: var(--red); animation: drop .65s ease-in forwards; pointer-events: none; }
+@keyframes drop { from { transform: translateY(0); opacity: 1; } to { transform: translateY(42px) rotate(18deg); opacity: 0; } }
+.reg-lbl { display: flex; justify-content: center; gap: 4px; font-size: 11px; color: var(--muted); font-family: var(--mono); }
+.reg-lbl span { width: 42px; text-align: center; }
+
+.comp-steps { display: grid; grid-template-columns: 140px auto 1fr; gap: 6px 10px; align-items: center; margin: 6px 0; }
+.comp-steps .lbl { font-size: 13px; color: var(--muted); text-align: right; }
+.comp-steps .reg { justify-content: flex-start; margin: 0; padding: 0; }
+.comp-steps .reg .cell { width: 32px; height: 36px; font-size: 16px; }
+.comp-steps .val { font-family: var(--mono); font-size: 13.5px; }
+.comp-steps > * { animation: pop .3s ease-out both; }
+.flip { animation: flip .4s ease-out; }
+@keyframes flip { from { transform: rotateX(180deg); } to { transform: none; } }
+
+.wheel-wrap { display: flex; justify-content: center; }
+.wheel { max-width: 420px; width: 100%; height: auto; }
+.wheel text { font-family: var(--mono); }
+.wheel .seg { cursor: pointer; }
+.wheel .seg:hover circle { stroke: var(--primary); stroke-width: 3; }
+
+/* 1-2 新規: IEEE 754 ビット構成ビジュアライザ */
+.ieee-groups { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 12px 0; }
+.ieee-part { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: var(--surface-2); }
+.ieee-part-t { font-size: 11.5px; font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; gap: 8px; }
+.ieee-part.s .ieee-part-t { color: var(--sim-sign); }
+.ieee-part.e .ieee-part-t { color: var(--sim-exp); }
+.ieee-part.m .ieee-part-t { color: var(--sim-mant); }
+.ieee-bits { display: flex; flex-wrap: wrap; gap: 3px; }
+.ibit {
+  width: 24px;
+  height: 30px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.ieee-part.s .ibit.on { background: var(--sim-sign); color: #fff; border-color: var(--sim-sign); }
+.ieee-part.e .ibit.on { background: var(--sim-exp); color: #fff; border-color: var(--sim-exp); }
+.ieee-part.m .ibit.on { background: var(--sim-mant); color: #fff; border-color: var(--sim-mant); }
+.ieee-readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.ieee-metric {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.ieee-metric .mk { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
+.ieee-metric .mv { font-family: var(--mono); font-weight: 700; font-size: 14.5px; color: var(--ink); word-break: break-all; }
+
+/* 1-4 新規: 誤差シミュレータ */
+.err-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.err-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; }
+.err-card.bad { border-color: color-mix(in srgb, var(--red) 45%, var(--border)); background: var(--red-bg); }
+.err-card.good { border-color: color-mix(in srgb, var(--green) 45%, var(--border)); background: var(--green-bg); }
+.err-card h4 { margin: 0 0 6px; font-size: 13px; }
+.err-digits { font-family: var(--mono); font-size: 16px; font-weight: 700; letter-spacing: .04em; word-break: break-all; }
+.err-lost { color: var(--red); text-decoration: line-through; opacity: .75; }
+.err-keep { color: var(--primary); }
+
+/* 1-5 新規: ベン図・カルノー図シミュレータ */
+.venn-layout { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 14px; align-items: center; margin: 10px 0; }
+.venn-svg { width: 100%; max-width: 300px; height: auto; display: block; margin: 0 auto; }
+.venn-info { font-size: 13.5px; }
+.kmap-layout { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; margin: 10px 0; }
+.kmap-table { border-collapse: collapse; font-family: var(--mono); width: auto !important; min-width: 0 !important; margin: 0 auto; }
+.kmap-table th { background: var(--surface-2); font-size: 12.5px; padding: 6px 10px; text-align: center; }
+.kmap-table td { padding: 0 !important; width: 48px; height: 48px; position: relative; text-align: center; }
+.kmap-cell {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.kmap-cell.on { background: var(--primary-soft); color: var(--primary); }
+.kmap-cell:hover { filter: brightness(.95); }
+.kmap-group-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.kmap-badge { font-family: var(--mono); font-size: 12.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px; border: 1.5px solid; }
+.kmap-expr { font-family: var(--mono); font-size: 17px; font-weight: 800; color: var(--primary); padding: 10px 12px; background: var(--primary-soft); border-radius: 8px; margin: 6px 0; word-break: break-word; }
+
+/* 第2章: 応用数学シミュレーション */
+.w-range { accent-color: var(--primary); cursor: pointer; flex: 1; min-width: 120px; max-width: 240px; }
+.bar-list { display: flex; flex-direction: column; gap: 7px; margin: 10px 0; }
+.bar-row { display: grid; grid-template-columns: 96px 1fr 110px; gap: 8px; align-items: center; font-size: 13px; }
+.bar-lbl { font-family: var(--mono); font-weight: 700; color: var(--ink); text-align: right; }
+.bar-track { height: 14px; background: var(--surface-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+.bar-fill { height: 100%; border-radius: 999px; transition: width .25s ease; }
+.bar-val { font-family: var(--mono); font-weight: 700; color: var(--muted); text-align: right; font-size: 12.5px; }
+.sim-svg { width: 100%; max-width: 560px; height: auto; display: block; margin: 6px auto; }
+.markov-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.markov-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+.markov-card .mk-t { font-size: 12.5px; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; }
+.markov-card .mk-v { font-family: var(--mono); font-size: 20px; font-weight: 800; color: var(--primary); margin: 4px 0; }
+.dijk-grid { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(220px, 280px); gap: 12px; align-items: start; margin: 10px 0; }
+
+/* モバイル調整 */
+@media (max-width: 767px) {
+  .widget { padding: 18px 12px 14px; }
+  .bits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); justify-items: center; max-width: 240px; margin: 10px auto; gap: 8px 6px; }
+  .bit { width: 44px; }
+  .bit .v { width: 40px; height: 40px; font-size: 19px; }
+  .reg .cell { width: 34px; height: 38px; font-size: 17px; }
+  .reg-lbl span { width: 34px; }
+  .comp-steps { grid-template-columns: 1fr; gap: 4px; }
+  .comp-steps .lbl { text-align: left; font-weight: 600; margin-top: 4px; }
+  .err-grid, .venn-layout, .kmap-layout, .markov-bars, .dijk-grid { grid-template-columns: 1fr; }
+  .bar-row { grid-template-columns: 74px 1fr 86px; font-size: 12px; }
+  .ibit { width: 22px; height: 28px; font-size: 12px; }
+}

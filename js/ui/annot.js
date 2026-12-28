@@ -8,30 +8,32 @@
     { id: 'text', label: 'テキスト（押した場所に文字を書く）', key: 't' },
   ];
   const COLORS = {
-    pen: [['ink', '黒'], ['#d93b30', '赤'], ['#2563c9', '青'], ['#1e8a3e', '緑'], ['#d97a00', 'オレンジ'], ['#8a4fd6', '紫']],
-    marker: [['#ffe14d', '黄'], ['#ff8fb8', 'ピンク'], ['#7ee08a', '緑'], ['#7cc4ff', '青'], ['#ffb066', 'オレンジ']],
-    text: [['ink', '黒'], ['#d93b30', '赤'], ['#2563c9', '青'], ['#1e8a3e', '緑']],
+    pen: [['ink', '黒'], ['#b91c1c', '赤'], ['#1e40af', '青'], ['#157347', '緑'], ['#b45309', '茶'], ['#6d28d9', '紫']],
+    marker: [['#fde047', '黄'], ['#93c5fd', '青'], ['#86efac', '緑'], ['#fda4af', 'ピンク'], ['#fdba74', '橙']],
+    text: [['ink', '黒'], ['#b91c1c', '赤'], ['#1e40af', '青'], ['#157347', '緑']],
   };
   const SIZES = { pen: [2, 4, 7], marker: [12, 20, 30], eraser: [10, 20, 36], text: [14, 18, 24] };
 
   const state = {
     tool: 'hand',
-    color: Prefs.get('colors', { pen: 'ink', marker: '#ffe14d', text: 'ink' }),
+    color: Prefs.get('colors', { pen: 'ink', marker: '#fde047', text: 'ink' }),
     size: Prefs.get('sizes', { pen: 1, marker: 1, eraser: 1, text: 1 }),
   };
-  const data = {};      // pageId -> {strokes:[], texts:[]}
-  const layers = {};    // pageId -> {page, canvas, ctx, tl, k}
-  const hist = {};      // pageId -> {undo:[], redo:[]}
+  const data = {};
+  const layers = {};
+  const hist = {};
   let currentId = null;
 
   const get = id => (data[id] = data[id] || { strokes: [], texts: [] });
   const H = id => (hist[id] = hist[id] || { undo: [], redo: [] });
+
   function snapshot(id) {
     const h = H(id);
     h.undo.push(JSON.stringify(get(id)));
     if (h.undo.length > 100) h.undo.shift();
     h.redo.length = 0;
   }
+
   const saveTimers = {};
   function save(id) {
     clearTimeout(saveTimers[id]);
@@ -42,13 +44,15 @@
     }, 300);
   }
 
-  function inkColor() { return getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#222'; }
+  function inkColor() {
+    return getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#1a2433';
+  }
   const resolve = c => (c === 'ink' ? inkColor() : c);
 
-  /* ---------- 層の用意 ---------- */
   function attach(wrap, id) {
     if (layers[id]) return;
     const page = wrap.querySelector('.page');
+    if (!page) return;
     const annot = document.createElement('div');
     annot.className = 'annot';
     annot.innerHTML = '<canvas></canvas><div class="tlayer"></div>';
@@ -61,14 +65,18 @@
     renderTexts(id);
   }
 
-  function scaleNow() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--scale')) || 1; }
+  function scaleNow() {
+    return window.innerWidth < 768 ? 1 : (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--scale')) || 1);
+  }
 
   function resize(id) {
     const L = layers[id];
     if (!L) return;
-    const w = L.page.offsetWidth, h = L.page.offsetHeight;
+    const w = L.page.offsetWidth;
+    const h = L.page.offsetHeight;
+    if (!w || !h) return;
     let k = (window.devicePixelRatio || 1) * scaleNow();
-    k = Math.min(k, Math.sqrt(16e6 / (w * h)));  // 大きすぎるキャンバスを避ける
+    k = Math.min(k, Math.sqrt(16e6 / (w * h)));
     L.k = k;
     L.canvas.width = Math.round(w * k);
     L.canvas.height = Math.round(h * k);
@@ -77,7 +85,6 @@
     draw(id);
   }
 
-  /* ---------- 線を描く ---------- */
   function strokePath(ctx, pts) {
     ctx.beginPath();
     if (pts.length === 1) { ctx.moveTo(pts[0][0], pts[0][1]); ctx.lineTo(pts[0][0] + 0.01, pts[0][1]); return; }
@@ -89,6 +96,7 @@
     const last = pts[pts.length - 1];
     ctx.lineTo(last[0], last[1]);
   }
+
   function draw(id) {
     const L = layers[id];
     if (!L) return;
@@ -128,6 +136,7 @@
     t = Math.max(0, Math.min(1, t));
     return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
   }
+
   function eraseAt(id, p, r, snapped) {
     const d = get(id);
     const keep = d.strokes.filter(s => {
@@ -189,14 +198,13 @@
     cv.addEventListener('pointercancel', end);
   }
 
-  /* ---------- テキストボックス ---------- */
   function addText(id, p) {
     snapshot(id);
     const t = { id: 't' + Date.now().toString(36), x: p[0], y: p[1] - 12, text: '', color: state.color.text, size: SIZES.text[state.size.text] };
     get(id).texts.push(t);
     renderTexts(id);
     const el = layers[id].tl.querySelector(`[data-tid="${t.id}"] .tbox-body`);
-    el.focus();
+    if (el) el.focus();
   }
 
   function renderTexts(id) {
@@ -254,7 +262,6 @@
     }
   }
 
-  /* ---------- 元に戻す / やり直す ---------- */
   function restore(id, json) {
     data[id] = JSON.parse(json);
     draw(id);
@@ -287,7 +294,6 @@
     draw(currentId); renderTexts(currentId); save(currentId); updateUndoButtons();
   }
 
-  /* ---------- 道具パネル ---------- */
   const toolsEl = document.getElementById('tools');
   function renderTools() {
     const t = state.tool;
@@ -319,12 +325,14 @@
     toolsEl.innerHTML = h;
     updateUndoButtons();
   }
+
   function updateUndoButtons() {
     const h = currentId ? H(currentId) : { undo: [], redo: [] };
     const u = toolsEl.querySelector('[data-act="undo"]'), r = toolsEl.querySelector('[data-act="redo"]');
     if (u) u.disabled = !h.undo.length;
     if (r) r.disabled = !h.redo.length;
   }
+
   function setTool(t) {
     state.tool = t;
     document.body.dataset.tool = t;
@@ -334,6 +342,7 @@
     }
     if (document.activeElement && document.activeElement.classList.contains('tbox-body') && t !== 'text') document.activeElement.blur();
   }
+
   toolsEl.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -354,8 +363,7 @@
       for (const k in all) if (k.startsWith('annot:')) data[k.slice(6)] = all[k];
       for (const id in layers) { draw(id); renderTexts(id); }
     },
-    attach, setCurrent, undo, redo,
-    resize,
+    attach, setCurrent, undo, redo, resize,
     rescale() { for (const id in layers) resize(id); },
     redrawAll() { for (const id in layers) { draw(id); renderTexts(id); } },
     key(e) {
